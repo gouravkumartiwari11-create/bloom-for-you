@@ -135,7 +135,7 @@ body {
 .message {
   position: absolute;
   z-index: 3;
-  top: 50%;
+  top: 11%;
   left: 50%;
   display: flex;
   width: min(94vw, 900px);
@@ -145,7 +145,7 @@ body {
   transform: translate(-50%, -50%);
   color: #fff4fa;
   font-family: "Segoe Script", "Lucida Handwriting", "Brush Script MT", cursive;
-  font-size: clamp(40px, 5.5vw, 78px);
+  font-size: clamp(32px, 4.2vw, 58px);
   font-weight: 500;
   letter-spacing: .015em;
   line-height: 1.08;

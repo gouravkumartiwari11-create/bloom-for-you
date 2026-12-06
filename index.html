@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#050308">
-    <meta name="description" content="A cinematic, procedural 3D bouquet of glowing lilies.">
+    <meta name="description" content="A cinematic 3D bouquet of lilies, roses, daisies, and fresh grasses.">
     <title>Petals &amp; Pixels</title>
     <link rel="stylesheet" href="styles.css">
     <script type="importmap">
@@ -17,11 +17,11 @@
     <script type="module" src="script.js"></script>
   </head>
   <body>
-    <main class="scene" aria-label="A 3D bouquet of luminous pink lilies against a dark code backdrop">
+    <main class="scene" aria-label="A cinematic bouquet of lilies, roses, daisies, and grasses blooming against a dark backdrop">
       <div class="code-world" aria-hidden="true">
         <pre class="code-world__left"><span class="code-purple">const</span> garden = <span class="code-blue">new</span> Canvas();
 
-<span class="code-purple">for</span> (<span class="code-blue">const</span> bloom <span class="code-purple">of</span> lilies) {
+<span class="code-purple">for</span> (<span class="code-blue">const</span> bloom <span class="code-purple">of</span> flowers) {
   bloom.<span class="code-green">unfurl</span>(<span class="code-gold">"petal by petal"</span>);
   bloom.color = <span class="code-gold">"#f43b96"</span>;
   bloom.<span class="code-green">glow</span>(<span class="code-gold">0.84</span>);
@@ -40,7 +40,7 @@
       </div>
       <div class="ambient ambient--pink" aria-hidden="true"></div>
       <div class="ambient ambient--green" aria-hidden="true"></div>
-      <canvas class="flower-canvas" id="flower-canvas" aria-label="Procedurally modeled pink lilies opening in three dimensions"></canvas>
+      <canvas class="flower-canvas" id="flower-canvas" aria-label="A procedural 3D bouquet of lilies, roses, daisies, and grasses"></canvas>
       <div class="vignette" aria-hidden="true"></div>
       <button class="start-button" id="start-bloom" type="button">START THE BLOOM</button>
       <h1 class="message">

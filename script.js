@@ -4,6 +4,7 @@ const canvas = document.querySelector("#flower-canvas");
 const sceneElement = document.querySelector(".scene");
 const startButton = document.querySelector("#start-bloom");
 const scene = new THREE.Scene();
+const bouquet = new THREE.Group();
 const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 60);
 const renderer = new THREE.WebGLRenderer({
   canvas,
@@ -19,11 +20,11 @@ const STEM_GROW_DURATION = 2.8;
 const BUD_PAUSE_DURATION = 0.9;
 const PETAL_STAGGER = 0.28;
 const PETAL_OPEN_DURATION = 1.72;
-const PETAL_COUNT = 6;
 let animationStarted = false;
 let bloomStartTime = 0;
 let bloomFinished = false;
 
+scene.add(bouquet);
 camera.position.set(0, 0.1, 13);
 camera.lookAt(0, 0, 0);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
@@ -171,44 +172,53 @@ const leafVeinMaterial = new THREE.LineBasicMaterial({
   opacity: 0.3,
 });
 
-function petalSurface(u, v, length, width, phase = 0) {
-  const along = Math.max(0, Math.sin(Math.PI * Math.pow(u, 0.86)));
-  const widthAt = width * Math.pow(along, 0.76) * (0.18 + u * 0.82);
-  const rimWave = 1 + Math.sin(u * 19 + phase) * 0.065 * Math.abs(v);
+function petalSurface(u, v, length, width, phase = 0, shape = "lily") {
+  const isRose = shape === "rose";
+  const isDaisy = shape === "daisy";
+  const along = Math.max(0, Math.sin(Math.PI * Math.pow(u, isRose ? 0.72 : 0.86)));
+  const taper = isRose ? 0.34 + u * 0.66 : isDaisy ? 0.38 + u * 0.62 : 0.18 + u * 0.82;
+  const widthAt = width * Math.pow(along, isRose ? 0.68 : 0.76) * taper;
+  const wave = isRose ? 0.045 : isDaisy ? 0.018 : 0.065;
+  const rimWave = 1 + Math.sin(u * 19 + phase) * wave * Math.abs(v);
   const centerDrift = Math.sin(u * Math.PI) * Math.sin(phase) * 0.12;
   const x = v * widthAt * rimWave + centerDrift;
   const y = length * u + Math.sin(u * Math.PI) * 0.045
-    - 0.16 * u * u * u + Math.sin(u * 19 + phase) * 0.045 * Math.abs(v);
+    - (isRose ? 0.23 : 0.16) * u * u * u + Math.sin(u * 19 + phase) * 0.045 * Math.abs(v);
   const cup = Math.sin(u * Math.PI);
-  const z = 0.26 * cup * (1 - v * v) + 0.26 * u * u
-    + 0.18 * Math.pow(Math.abs(v), 1.5) * cup
-    + Math.sin(u * 16 + phase) * 0.055 * Math.abs(v) * cup;
+  const cupDepth = isRose ? 0.38 : isDaisy ? 0.1 : 0.26;
+  const z = cupDepth * cup * (1 - v * v) + 0.26 * u * u
+    + (isRose ? 0.27 : 0.18) * Math.pow(Math.abs(v), 1.5) * cup
+    + Math.sin(u * 16 + phase) * (isDaisy ? 0.018 : 0.055) * Math.abs(v) * cup;
 
   return new THREE.Vector3(x, y, z);
 }
 
-function createPetalGeometry(length, width, phase) {
+function createPetalGeometry(length, width, phase, palette, shape = "lily") {
   const alongSegments = 68;
   const acrossSegments = 32;
   const vertices = [];
   const colors = [];
   const uvs = [];
   const indices = [];
+  const baseColor = new THREE.Color(palette?.base || "#c52d66");
+  const centerColor = new THREE.Color(palette?.center || "#f2a0b7");
+  const edgeColor = new THREE.Color(palette?.edge || "#6d1838");
+  const rimColor = new THREE.Color(palette?.rim || "#ffe6eb");
 
   for (let row = 0; row <= alongSegments; row += 1) {
     const u = row / alongSegments;
 
     for (let column = 0; column <= acrossSegments; column += 1) {
       const v = (column / acrossSegments) * 2 - 1;
-      const point = petalSurface(u, v, length, width, phase);
+      const point = petalSurface(u, v, length, width, phase, shape);
       const bodyLight = 0.14 + Math.pow(Math.sin(Math.PI * u), 0.72) * 0.64;
-      const edgeShade = Math.pow(Math.abs(v), 1.7) * 0.5;
-      const color = pinkEdge.clone().lerp(pinkBase, bodyLight);
+      const edgeShade = Math.pow(Math.abs(v), 1.7) * (shape === "rose" ? 0.36 : 0.5);
+      const color = edgeColor.clone().lerp(baseColor, bodyLight);
 
-      color.lerp(pinkEdge, edgeShade);
+      color.lerp(edgeColor, edgeShade);
       const centerRidge = Math.exp(-Math.pow(v * 2.6, 2)) * (0.28 + 0.72 * Math.sin(Math.PI * u));
-      color.lerp(pinkCenter, centerRidge * 0.34);
-      color.lerp(new THREE.Color("#ffe6eb"), Math.pow(Math.abs(v), 5) * 0.12);
+      color.lerp(centerColor, centerRidge * 0.34);
+      color.lerp(rimColor, Math.pow(Math.abs(v), 5) * 0.12);
       color.multiplyScalar(0.98 + Math.sin(u * 21 + v * 13 + phase) * 0.018);
 
       vertices.push(point.x, point.y, point.z);
@@ -262,7 +272,7 @@ function createPetalParticles(length, width, phase, seed) {
   return geometry;
 }
 
-function createPetalVeins(length, width, phase) {
+function createPetalVeins(length, width, phase, shape = "lily") {
   const positions = [];
   const offsets = [-0.66, -0.34, 0, 0.34, 0.66];
   const segments = 32;
@@ -271,8 +281,8 @@ function createPetalVeins(length, width, phase) {
     for (let step = 0; step < segments; step += 1) {
       const u1 = 0.08 + (step / segments) * 0.78;
       const u2 = 0.08 + ((step + 1) / segments) * 0.78;
-      const first = petalSurface(u1, offset * Math.pow(u1, 0.7), length, width, phase);
-      const second = petalSurface(u2, offset * Math.pow(u2, 0.7), length, width, phase);
+      const first = petalSurface(u1, offset * Math.pow(u1, 0.7), length, width, phase, shape);
+      const second = petalSurface(u2, offset * Math.pow(u2, 0.7), length, width, phase, shape);
 
       positions.push(
         first.x, first.y, first.z + 0.014,
@@ -337,6 +347,32 @@ function createPetal(angle, bloomDelay, seed) {
     }),
   ));
   petal.add(new THREE.Points(createPetalParticles(length, width, phase, seed), petalParticleMaterial));
+  return petal;
+}
+
+function createBloomPetal(angle, bloomDelay, seed, spec, veinMaterial) {
+  const phase = angle * 0.05 + seed * 0.41;
+  const petal = new THREE.Group();
+  const surface = new THREE.Mesh(
+    createPetalGeometry(spec.length, spec.width, phase, spec.palette, spec.shape),
+    petalMaterial,
+  );
+  surface.castShadow = true;
+  surface.receiveShadow = true;
+
+  petal.rotation.z = angle + (Math.random() - 0.5) * 0.1;
+  petal.rotation.x = spec.tilt + (Math.random() - 0.5) * 0.08;
+  petal.rotation.y = Math.sin(angle) * 0.12;
+  petal.position.set(-Math.sin(angle) * spec.offset, Math.cos(angle) * spec.offset, spec.depth);
+  petal.scale.setScalar(0.025);
+  petal.userData.openAt = bloomDelay;
+  petal.userData.phase = phase;
+  petal.userData.restTilt = petal.rotation.x;
+  petal.add(surface);
+  petal.add(new THREE.LineSegments(
+    createPetalVeins(spec.length, spec.width, phase, spec.shape),
+    veinMaterial,
+  ));
   return petal;
 }
 
@@ -409,6 +445,57 @@ function addStamens(head, revealAt) {
   return center;
 }
 
+function addSimpleFlowerCenter(head, type, revealAt, palette) {
+  const center = new THREE.Group();
+  const isDaisy = type === "daisy";
+  const radius = isDaisy ? 0.3 : 0.18;
+  const heart = new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 28, 20),
+    new THREE.MeshPhysicalMaterial({
+      color: palette.core,
+      roughness: isDaisy ? 0.72 : 0.44,
+      clearcoat: isDaisy ? 0.04 : 0.28,
+    }),
+  );
+  heart.scale.set(1, 1, 0.42);
+  heart.position.z = 0.25;
+  heart.castShadow = true;
+  center.add(heart);
+
+  if (isDaisy) {
+    const seedPositions = [];
+
+    for (let index = 0; index < 64; index += 1) {
+      const radiusFromCenter = 0.055 + Math.sqrt(index / 64) * 0.2;
+      const angle = index * 2.39996;
+      seedPositions.push(
+        Math.cos(angle) * radiusFromCenter,
+        Math.sin(angle) * radiusFromCenter,
+        0.39 + (index % 3) * 0.003,
+      );
+    }
+
+    const seedGeometry = new THREE.BufferGeometry();
+    seedGeometry.setAttribute("position", new THREE.Float32BufferAttribute(seedPositions, 3));
+    center.add(new THREE.Points(
+      seedGeometry,
+      new THREE.PointsMaterial({
+        color: "#80541f",
+        size: 0.024,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity: 0.8,
+      }),
+    ));
+  }
+
+  center.position.z = 0.16;
+  center.userData.revealAt = revealAt;
+  center.visible = false;
+  head.add(center);
+  return center;
+}
+
 function createLeafGeometry(length, width) {
   const along = 28;
   const across = 10;
@@ -448,7 +535,7 @@ function createLeafGeometry(length, width) {
   return geometry;
 }
 
-function addClosedBud(head) {
+function addClosedBud(head, palette) {
   const profile = [
     new THREE.Vector2(0, 0),
     new THREE.Vector2(0.13, 0.06),
@@ -462,8 +549,8 @@ function addClosedBud(head) {
   const positions = geometry.attributes.position;
   const colors = [];
   const green = new THREE.Color("#527a3d");
-  const deepPink = new THREE.Color("#a91c55");
-  const lightPink = new THREE.Color("#f16b9e");
+  const deepPink = new THREE.Color(palette.edge);
+  const lightPink = new THREE.Color(palette.center);
 
   for (let index = 0; index < positions.count; index += 1) {
     const height = positions.getY(index) / 1.08;
@@ -481,7 +568,7 @@ function addClosedBud(head) {
       vertexColors: true,
       roughness: 0.48,
       sheen: 0.56,
-      sheenColor: new THREE.Color("#ff9abc"),
+      sheenColor: new THREE.Color(palette.center),
     }),
   );
   budBody.position.y = 0.08;
@@ -538,7 +625,58 @@ function addLeaves(stemGroup, curve, seed, delay) {
   });
 }
 
-function createLily({ root, head, scale, delay, tilt }, index) {
+function getFlowerPetals(type, palette) {
+  if (type === "lily") {
+    return [-150, -91, -32, 29, 90, 151].map((degrees, index) => ({
+      angle: degrees * THREE.MathUtils.DEG2RAD,
+      length: 1.95 + (index % 3) * 0.15,
+      width: 0.83 + (index % 2) * 0.12,
+      shape: "lily",
+      offset: 0,
+      depth: 0,
+      tilt: 0.04,
+      palette,
+    }));
+  }
+
+  if (type === "rose") {
+    const petals = [];
+    const rings = [
+      { count: 8, length: 1.08, width: 0.62, offset: 0.08, depth: 0, tilt: 0.08, phase: 0 },
+      { count: 6, length: 0.76, width: 0.47, offset: 0.04, depth: 0.09, tilt: -0.22, phase: Math.PI / 8 },
+    ];
+
+    rings.forEach((ring) => {
+      for (let index = 0; index < ring.count; index += 1) {
+        petals.push({
+          angle: (index / ring.count) * Math.PI * 2 + ring.phase,
+          length: ring.length + (Math.random() - 0.5) * 0.13,
+          width: ring.width + (Math.random() - 0.5) * 0.07,
+          shape: "rose",
+          offset: ring.offset,
+          depth: ring.depth,
+          tilt: ring.tilt,
+          palette,
+        });
+      }
+    });
+
+    return petals;
+  }
+
+  return Array.from({ length: 14 }, (_, index) => ({
+    angle: (index / 14) * Math.PI * 2,
+    length: 1.22 + (index % 3) * 0.07,
+    width: 0.2 + (index % 2) * 0.025,
+    shape: "daisy",
+    offset: 0.015,
+    depth: 0,
+    tilt: 0,
+    palette,
+  }));
+}
+
+function createFlower({ type, root, head, scale, delay, tilt, palette }, index) {
   const plant = new THREE.Group();
   const stemGroup = new THREE.Group();
   const points = [
@@ -553,13 +691,21 @@ function createLily({ root, head, scale, delay, tilt }, index) {
   stem.castShadow = true;
   stem.receiveShadow = true;
   const headGroup = new THREE.Group();
-  const petalAngles = [-150, -91, -32, 29, 90, 151];
+  const petalSpecs = getFlowerPetals(type, palette);
+  const petalStagger = type === "lily" ? PETAL_STAGGER : type === "rose" ? 0.11 : 0.075;
+  const petalDuration = type === "lily" ? PETAL_OPEN_DURATION : type === "rose" ? 1.48 : 1.22;
   const petalGroups = [];
+  const veinMaterial = new THREE.LineBasicMaterial({
+    color: palette.vein,
+    transparent: true,
+    opacity: 0.2,
+    depthWrite: false,
+  });
 
   plant.position.set(...root);
   plant.scale.setScalar(scale);
   plant.visible = false;
-  scene.add(plant);
+  bouquet.add(plant);
 
   stemGroup.add(stem);
   addLeaves(stemGroup, stemCurve, index, delay);
@@ -572,54 +718,192 @@ function createLily({ root, head, scale, delay, tilt }, index) {
   headGroup.userData.restRotation = headGroup.rotation.clone();
   headGroup.userData.targetPosition = new THREE.Vector3(...head);
   plant.add(headGroup);
-  const bud = addClosedBud(headGroup);
+  const bud = addClosedBud(headGroup, palette);
   bud.visible = false;
 
-  petalAngles.forEach((angle, petalIndex) => {
-    const openAt = delay + STEM_GROW_DURATION + BUD_PAUSE_DURATION + petalIndex * PETAL_STAGGER;
-    const petal = createPetal(angle * THREE.MathUtils.DEG2RAD, openAt, index * 13 + petalIndex);
+  petalSpecs.forEach((spec, petalIndex) => {
+    const openAt = delay + STEM_GROW_DURATION + BUD_PAUSE_DURATION + petalIndex * petalStagger;
+    const petal = createBloomPetal(spec.angle, openAt, index * 31 + petalIndex, spec, veinMaterial);
 
     headGroup.add(petal);
     petalGroups.push(petal);
     petal.visible = false;
-    bloomAnimations.push({ object: petal, openAt, duration: PETAL_OPEN_DURATION });
+    bloomAnimations.push({ object: petal, openAt, duration: petalDuration });
   });
 
   const stamensRevealAt = delay + STEM_GROW_DURATION + BUD_PAUSE_DURATION
-    + (PETAL_COUNT - 1) * PETAL_STAGGER + PETAL_OPEN_DURATION * 0.76;
-  const stamens = addStamens(headGroup, stamensRevealAt);
+    + (petalSpecs.length - 1) * petalStagger + petalDuration * 0.76;
+  const center = type === "lily"
+    ? addStamens(headGroup, stamensRevealAt)
+    : addSimpleFlowerCenter(headGroup, type, stamensRevealAt, palette);
 
-  return { plant, headGroup, petalGroups, stamens, bud, delay, scale, root };
+  return {
+    plant,
+    headGroup,
+    petalGroups,
+    center,
+    bud,
+    delay,
+    scale,
+    root,
+    petalCount: petalSpecs.length,
+    petalStagger,
+    petalDuration,
+  };
 }
 
-const lilies = [
+function addBouquetGrasses() {
+  const clumps = [
+    { x: -2.35, z: -0.35, delay: 0.18 },
+    { x: -1.75, z: 0.12, delay: 0.34 },
+    { x: -1.05, z: -0.55, delay: 0.52 },
+    { x: 0.95, z: -0.6, delay: 0.3 },
+    { x: 1.7, z: 0.08, delay: 0.46 },
+    { x: 2.35, z: -0.32, delay: 0.2 },
+  ];
+
+  clumps.forEach((clump, clumpIndex) => {
+    [-1, 0, 1].forEach((side, bladeIndex) => {
+      const length = 2.15 + ((clumpIndex + bladeIndex) % 4) * 0.34;
+      const blade = new THREE.Group();
+      const mesh = new THREE.Mesh(createLeafGeometry(length, 0.09 + (bladeIndex % 2) * 0.025), leafMaterial);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      blade.add(mesh);
+      blade.position.set(clump.x + side * 0.1, -4.48, clump.z + bladeIndex * 0.08);
+      blade.rotation.z = side * (0.24 + clumpIndex * 0.025);
+      blade.rotation.x = -0.12 - bladeIndex * 0.05;
+      blade.scale.setScalar(0.025);
+      blade.visible = false;
+      bouquet.add(blade);
+      bloomAnimations.push({
+        object: blade,
+        openAt: clump.delay + bladeIndex * 0.12,
+        duration: 1.65,
+        leaf: true,
+      });
+    });
+  });
+}
+
+function addBouquetWrap() {
+  const wrap = new THREE.Group();
+  const paper = new THREE.Mesh(
+    new THREE.ConeGeometry(1.48, 2.35, 12, 1, true),
+    new THREE.MeshPhysicalMaterial({
+      color: "#b9a092",
+      roughness: 0.78,
+      sheen: 0.18,
+      side: THREE.DoubleSide,
+    }),
+  );
+  paper.rotation.x = Math.PI;
+  paper.position.y = -0.05;
+  paper.castShadow = true;
+  paper.receiveShadow = true;
+  wrap.add(paper);
+
+  const ribbon = new THREE.Mesh(
+    new THREE.TorusGeometry(0.58, 0.05, 10, 64),
+    new THREE.MeshPhysicalMaterial({
+      color: "#9d3e61",
+      roughness: 0.38,
+      metalness: 0.08,
+      clearcoat: 0.68,
+    }),
+  );
+  ribbon.rotation.x = Math.PI / 2;
+  ribbon.position.y = 0.3;
+  ribbon.castShadow = true;
+  wrap.add(ribbon);
+  wrap.position.set(0, -3.08, 1.32);
+  wrap.scale.setScalar(0.025);
+  wrap.visible = false;
+  bouquet.add(wrap);
+  bloomAnimations.push({ object: wrap, openAt: 1.25, duration: 1.35, leaf: true });
+}
+
+const flowerConfigs = [
   {
-    root: [0.18, -4.25, -0.4],
-    head: [0.7, 5.18, 0.1],
-    scale: 1.1,
+    type: "lily",
+    root: [-0.38, -4.45, -0.82],
+    head: [-1.25, 6.95, -0.12],
+    scale: 0.91,
     delay: 0,
-    tilt: [-0.68, -0.25, -0.04],
+    tilt: [-0.67, 0.2, -0.16],
+    palette: {
+      base: "#d83e79", center: "#ffc0d1", edge: "#751d43", rim: "#ffe6ee",
+      core: "#8e5a48", vein: "#ffe1eb",
+    },
   },
   {
-    root: [-1.25, -4.35, -0.85],
-    head: [-0.45, 4.82, 0.08],
-    scale: 0.83,
-    delay: 1.05,
-    tilt: [-0.52, 0.2, 0.08],
+    type: "lily",
+    root: [0.4, -4.48, -0.92],
+    head: [1.32, 6.7, -0.16],
+    scale: 0.84,
+    delay: 0.72,
+    tilt: [-0.62, -0.2, 0.12],
+    palette: {
+      base: "#f0d9b6", center: "#fff2d6", edge: "#ad775c", rim: "#fff8e9",
+      core: "#976b42", vein: "#fff1d9",
+    },
   },
   {
-    root: [1.18, -4.45, -1.1],
-    head: [0.1, 4.42, 0.05],
-    scale: 0.76,
-    delay: 1.9,
-    tilt: [-0.6, -0.22, -0.12],
+    type: "rose",
+    root: [-0.4, -4.52, 0.04],
+    head: [-2.9, 7.25, 0.16],
+    scale: 0.78,
+    delay: 1.25,
+    tilt: [-0.38, 0.1, -0.08],
+    palette: {
+      base: "#bd2c53", center: "#ff899d", edge: "#68142f", rim: "#ffd1d9",
+      core: "#741d38", vein: "#ffd1d9",
+    },
+  },
+  {
+    type: "rose",
+    root: [0.35, -4.5, 0.18],
+    head: [2.78, 7.05, 0.22],
+    scale: 0.75,
+    delay: 1.78,
+    tilt: [-0.4, -0.1, 0.08],
+    palette: {
+      base: "#e97878", center: "#ffd0ac", edge: "#963d47", rim: "#ffe6cb",
+      core: "#873742", vein: "#ffe0cf",
+    },
+  },
+  {
+    type: "daisy",
+    root: [-0.22, -4.52, 0.82],
+    head: [-1.3, 7.15, 0.75],
+    scale: 0.71,
+    delay: 2.05,
+    tilt: [-0.22, 0.02, -0.04],
+    palette: {
+      base: "#fff3d5", center: "#fff9e9", edge: "#d8bc88", rim: "#fffdf4",
+      core: "#e6ac37", vein: "#fff4dc",
+    },
+  },
+  {
+    type: "daisy",
+    root: [0.3, -4.55, 0.95],
+    head: [1.12, 7.45, 0.82],
+    scale: 0.67,
+    delay: 2.58,
+    tilt: [-0.24, -0.02, 0.05],
+    palette: {
+      base: "#f8f6e8", center: "#fffdf1", edge: "#b4b28e", rim: "#ffffff",
+      core: "#d89928", vein: "#f9f2d8",
+    },
   },
 ];
 
-const lilyPlants = lilies.map(createLily);
-const bloomDuration = Math.max(...lilies.map(({ delay }) =>
+const flowerPlants = flowerConfigs.map(createFlower);
+addBouquetGrasses();
+addBouquetWrap();
+const bloomDuration = Math.max(...flowerPlants.map(({ delay, petalCount, petalStagger, petalDuration }) =>
   delay + STEM_GROW_DURATION + BUD_PAUSE_DURATION
-  + (PETAL_COUNT - 1) * PETAL_STAGGER + PETAL_OPEN_DURATION + 0.75,
+  + (petalCount - 1) * petalStagger + petalDuration + 0.75,
 ));
 
 const dustPositions = [];
@@ -664,8 +948,9 @@ function resize() {
   const height = window.innerHeight;
   renderer.setSize(width, height, false);
   camera.aspect = width / height;
-  camera.position.z = width < 600 ? 15.4 : 12.8;
-  camera.fov = width < 600 ? 35 : 37;
+  bouquet.scale.x = width < 600 ? 0.76 : 1;
+  camera.position.z = width < 600 ? 18 : 12.8;
+  camera.fov = width < 600 ? 38 : 37;
   camera.updateProjectionMatrix();
 }
 
@@ -699,7 +984,7 @@ function animate() {
     object.scale.y = 0.015 + easeOutCubic(progress) * 0.985;
   });
 
-  lilyPlants.forEach(({ plant, headGroup, stamens, bud, delay }, index) => {
+  flowerPlants.forEach(({ plant, headGroup, center, bud, delay }, index) => {
     plant.visible = animationStarted;
     const stemProgress = THREE.MathUtils.clamp((elapsed - delay) / STEM_GROW_DURATION, 0, 1);
     headGroup.position.copy(headGroup.userData.targetPosition)
@@ -711,10 +996,10 @@ function animate() {
     bud.visible = animationStarted && elapsed >= budStart && elapsed < firstPetalOpens;
     bud.scale.setScalar(0.025 + easeOutCubic(budProgress) * 0.975);
 
-    const revealAt = stamens.userData.revealAt;
+    const revealAt = center.userData.revealAt;
     const opened = THREE.MathUtils.clamp((elapsed - revealAt) / 0.7, 0, 1);
-    stamens.visible = animationStarted && opened > 0;
-    stamens.scale.setScalar(0.82 + opened * 0.18);
+    center.visible = animationStarted && opened > 0;
+    center.scale.setScalar(0.82 + opened * 0.18);
     if (!reducedMotion) {
       plant.rotation.z = Math.sin(elapsed * 0.43 + index * 1.6) * 0.018;
       headGroup.rotation.z = headGroup.userData.restRotation.z
