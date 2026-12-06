@@ -50,46 +50,6 @@ body {
   pointer-events: none;
 }
 
-.code-world {
-  position: absolute;
-  z-index: 0;
-  inset: -10%;
-  overflow: hidden;
-  color: #8584b4;
-  font-family: Consolas, "Courier New", monospace;
-  font-size: clamp(12px, 1.3vw, 18px);
-  line-height: 1.85;
-  opacity: .32;
-  filter: blur(1.7px);
-  user-select: none;
-  pointer-events: none;
-}
-
-.code-world pre {
-  position: absolute;
-  margin: 0;
-  white-space: pre;
-  text-shadow: 0 0 16px rgb(102 88 164 / 28%);
-  animation: code-float 30s ease-in-out infinite alternate;
-}
-
-.code-world__left {
-  top: 16%;
-  left: 3%;
-}
-
-.code-world__right {
-  top: 25%;
-  right: -9%;
-  animation-delay: -12s !important;
-  animation-direction: alternate-reverse !important;
-}
-
-.code-purple { color: #c17bec; }
-.code-blue { color: #83a8ef; }
-.code-green { color: #8bc98f; }
-.code-gold { color: #d7bd85; }
-
 .ambient {
   position: absolute;
   z-index: 0;
@@ -244,11 +204,6 @@ body {
   transform: translateX(-50%);
 }
 
-@keyframes code-float {
-  from { translate: 0 -12px; }
-  to { translate: 0 15px; }
-}
-
 @keyframes pink-breathe {
   from { opacity: .6; }
   to { opacity: 1; }
@@ -265,14 +220,6 @@ body {
 }
 
 @media (max-width: 600px) {
-  .code-world {
-    font-size: 11px;
-  }
-
-  .code-world__right {
-    right: -48%;
-  }
-
   .message {
     width: 96vw;
     font-size: clamp(34px, 9.8vw, 48px);

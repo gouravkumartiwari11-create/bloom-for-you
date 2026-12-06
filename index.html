@@ -6,38 +6,18 @@
     <meta name="theme-color" content="#050308">
     <meta name="description" content="A cinematic 3D bouquet of lilies, roses, daisies, and fresh grasses.">
     <title>Petals &amp; Pixels</title>
-    <link rel="stylesheet" href="styles.css?v=2">
+    <link rel="stylesheet" href="styles.css?v=3">
     <script type="importmap">
       {
         "imports": {
-          "three": "./three.module.js?v=2"
+          "three": "./three.module.js?v=3"
         }
       }
     </script>
-    <script type="module" src="script.js?v=2"></script>
+    <script type="module" src="script.js?v=3"></script>
   </head>
   <body>
     <main class="scene" aria-label="A cinematic bouquet of lilies, roses, daisies, and grasses blooming against a dark backdrop">
-      <div class="code-world" aria-hidden="true">
-        <pre class="code-world__left"><span class="code-purple">const</span> garden = <span class="code-blue">new</span> Canvas();
-
-<span class="code-purple">for</span> (<span class="code-blue">const</span> bloom <span class="code-purple">of</span> flowers) {
-  bloom.<span class="code-green">unfurl</span>(<span class="code-gold">"petal by petal"</span>);
-  bloom.color = <span class="code-gold">"#f43b96"</span>;
-  bloom.<span class="code-green">glow</span>(<span class="code-gold">0.84</span>);
-}
-
-<span class="code-purple">await</span> garden.<span class="code-green">bloom</span>();</pre>
-        <pre class="code-world__right"><span class="code-purple">function</span> <span class="code-green">grow</span>(stem, light) {
-  stem.<span class="code-blue">curveToward</span>(light);
-  stem.leaves.<span class="code-green">forEach</span>(leaf =&gt; {
-    leaf.<span class="code-blue">catchLight</span>();
-  });
-  <span class="code-purple">return</span> <span class="code-gold">"something lovely"</span>;
-}
-
-<span class="code-purple">const</span> tonight = <span class="code-blue">await</span> <span class="code-green">render</span>(garden);</pre>
-      </div>
       <div class="ambient ambient--pink" aria-hidden="true"></div>
       <div class="ambient ambient--green" aria-hidden="true"></div>
       <canvas class="flower-canvas" id="flower-canvas" aria-label="A procedural 3D bouquet of lilies, roses, daisies, and grasses"></canvas>
