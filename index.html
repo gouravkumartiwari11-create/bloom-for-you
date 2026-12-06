@@ -3,29 +3,46 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#050308">
-    <meta name="description" content="A cinematic 3D bouquet of lilies, roses, daisies, and fresh grasses.">
-    <title>Petals &amp; Pixels</title>
-    <link rel="stylesheet" href="styles.css?v=3">
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "./three.module.js?v=3"
-        }
-      }
-    </script>
-    <script type="module" src="script.js?v=3"></script>
+    <meta name="theme-color" content="#050505">
+    <meta name="description" content="A cinematic bouquet of 317 flowers, growing from their roots and blooming one by one.">
+    <title>317 Blooms — A Bouquet for You</title>
+    <link rel="stylesheet" href="styles.css?v=6">
+    <script defer src="script.js?v=6"></script>
   </head>
   <body>
-    <main class="scene" aria-label="A cinematic bouquet of lilies, roses, daisies, and grasses blooming against a dark backdrop">
-      <div class="ambient ambient--pink" aria-hidden="true"></div>
-      <div class="ambient ambient--green" aria-hidden="true"></div>
-      <canvas class="flower-canvas" id="flower-canvas" aria-label="A procedural 3D bouquet of lilies, roses, daisies, and grasses"></canvas>
-      <div class="vignette" aria-hidden="true"></div>
-      <button class="start-button" id="start-bloom" type="button">START THE BLOOM</button>
-      <h1 class="message">
-        <span>For You, SM ji <span class="message__heart" aria-hidden="true">💖</span></span>
-      </h1>
+    <main class="experience" id="experience">
+      <div class="stage-glow" aria-hidden="true"></div>
+      <div class="stage-grain" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <div class="counter" aria-live="polite">
+          <span class="counter__label">A BOUQUET IN THE MAKING</span>
+          <strong id="bloom-count">000 <span>/ 317</span></strong>
+          <span class="counter__type" id="flower-name">waiting to bloom</span>
+        </div>
+        <button class="sound-button" id="sound-toggle" type="button" aria-pressed="false">
+          <span aria-hidden="true">♫</span>
+          <span id="sound-label">SOUND OFF</span>
+        </button>
+      </header>
+
+      <h1 class="dedication">For You, <span>SM ji</span></h1>
+
+      <section
+        class="flower-stage"
+        id="flower-stage"
+        role="img"
+        aria-label="A bouquet of 317 flowers grows from the roots and blooms one by one"
+      ></section>
+
+      <div class="progress" aria-hidden="true">
+        <span class="progress__fill" id="progress-fill"></span>
+      </div>
+
+      <div class="bottom-controls">
+        <p class="status" id="garden-status" aria-live="polite">A little bouquet, growing just for you.</p>
+        <button class="start-button" id="start-garden" type="button">GROW THE BOUQUET</button>
+      </div>
     </main>
   </body>
 </html>

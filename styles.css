@@ -1,7 +1,8 @@
 :root {
   color-scheme: dark;
-  font-family: "Segoe UI", "Arial Narrow", sans-serif;
-  background: #050308;
+  font-family: "Segoe UI", "Aptos", sans-serif;
+  background: #030404;
+  color: #f4eee3;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -16,223 +17,476 @@ html,
 body {
   width: 100%;
   min-width: 320px;
-  min-height: 100%;
+  height: 100%;
   margin: 0;
+  overflow: hidden;
 }
 
 body {
-  overflow: hidden;
+  background: #030404;
 }
 
-.scene {
+button {
+  font: inherit;
+}
+
+.experience {
   position: relative;
-  display: grid;
   width: 100%;
-  height: 100svh;
-  min-height: 100vh;
+  height: 100%;
+  min-height: 500px;
   overflow: hidden;
   isolation: isolate;
-  place-items: center;
   background:
-    radial-gradient(ellipse at 68% 40%, rgb(101 15 62 / 18%), transparent 42%),
-    radial-gradient(ellipse at 36% 77%, rgb(21 44 31 / 14%), transparent 43%),
-    #050308;
+    radial-gradient(ellipse at 50% 77%, rgb(91 82 48 / 12%), transparent 29%),
+    radial-gradient(ellipse at 50% 43%, #10110e 0%, #080909 38%, #030404 75%);
 }
 
-.scene::after {
+.experience::after {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   inset: 0;
   content: "";
-  opacity: .15;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.16' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 35%), transparent 20%, transparent 76%, rgb(0 0 0 / 54%)),
+    radial-gradient(ellipse at center, transparent 35%, rgb(0 0 0 / 58%) 100%);
+  pointer-events: none;
+}
+
+.stage-glow {
+  position: absolute;
+  z-index: 0;
+  top: 17%;
+  left: 50%;
+  width: min(80vw, 850px);
+  height: min(65vh, 640px);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 56%, rgb(149 111 55 / 11%), rgb(60 76 48 / 7%) 36%, transparent 72%);
+  filter: blur(28px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.stage-grain {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  opacity: .14;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
   mix-blend-mode: soft-light;
   pointer-events: none;
 }
 
-.ambient {
+.topbar {
   position: absolute;
-  z-index: 0;
-  width: min(80vw, 900px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  filter: blur(85px);
-  pointer-events: none;
-}
-
-.ambient--pink {
-  top: 3%;
-  left: 35%;
-  background: radial-gradient(circle, rgb(244 34 133 / 19%), transparent 69%);
-  animation: pink-breathe 7s ease-in-out infinite alternate;
-}
-
-.ambient--green {
-  right: 24%;
-  bottom: -34%;
-  width: min(65vw, 660px);
-  background: radial-gradient(circle, rgb(42 137 70 / 13%), transparent 70%);
-}
-
-.flower-canvas {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  outline: none;
-}
-
-.vignette {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 48%, transparent 30%, rgb(0 0 0 / 47%) 100%);
-  pointer-events: none;
-}
-
-.message {
-  position: absolute;
-  z-index: 3;
-  top: 11%;
-  left: 50%;
+  z-index: 6;
+  top: clamp(20px, 4vh, 42px);
+  right: clamp(18px, 4vw, 58px);
+  left: clamp(18px, 4vw, 58px);
   display: flex;
-  width: min(94vw, 900px);
-  flex-direction: column;
-  align-items: center;
-  margin: 0;
-  transform: translate(-50%, -50%);
-  color: #fff4fa;
-  font-family: "Segoe Script", "Lucida Handwriting", "Brush Script MT", cursive;
-  font-size: clamp(32px, 4.2vw, 58px);
-  font-weight: 500;
-  letter-spacing: .015em;
-  line-height: 1.08;
-  text-align: center;
-  text-shadow: none;
-  opacity: 0;
-  pointer-events: none;
+  align-items: flex-start;
+  justify-content: space-between;
 }
 
-.message::before,
-.message::after {
-  width: clamp(76px, 12vw, 150px);
-  height: 1px;
-  content: "";
-  background: linear-gradient(90deg, transparent, rgb(255 205 227 / 76%), transparent);
+.counter {
+  display: grid;
+  gap: 3px;
+  text-shadow: 0 2px 14px #000;
 }
 
-.message::before {
-  margin-bottom: .14em;
+.counter__label {
+  margin-bottom: 5px;
+  color: #d7c9a9;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .2em;
 }
 
-.message::after {
-  width: clamp(44px, 7vw, 88px);
-  margin-top: .18em;
+.counter strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(28px, 3vw, 39px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: .025em;
 }
 
-.message span {
-  background: linear-gradient(180deg, #fffaff 12%, #ffd1e5 70%, #f6a4c7);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 16px rgb(246 133 182 / 48%));
+.counter strong span {
+  color: #bcb4a4;
+  font-family: "Segoe UI", sans-serif;
+  font-size: .45em;
 }
 
-.message .message__heart {
-  display: inline-block;
-  margin-left: .03em;
-  background: none;
-  color: #ff78a9;
-  font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
-  font-size: .52em;
-  vertical-align: .12em;
-  -webkit-background-clip: initial;
-  -webkit-text-fill-color: currentColor;
-  filter: drop-shadow(0 0 12px rgb(255 104 164 / 68%));
-}
-
-.scene--bloomed .message__heart {
-  animation: heart-pulse 2.4s ease-in-out infinite;
-  transform-origin: center;
-}
-
-.scene--bloomed .message {
-  animation: message-in 1.2s cubic-bezier(.2, .8, .2, 1) forwards;
-}
-
-.start-button {
-  position: absolute;
-  z-index: 4;
-  bottom: clamp(28px, 7vh, 68px);
-  left: 50%;
-  padding: 14px 24px;
-  border: 1px solid rgb(255 191 222 / 58%);
-  border-radius: 999px;
-  background: rgb(25 8 20 / 78%);
-  box-shadow: 0 0 26px rgb(235 45 131 / 22%), inset 0 0 14px rgb(255 150 198 / 7%);
-  color: #fff4fa;
-  font: inherit;
+.counter__type {
+  min-height: 15px;
+  margin-top: 3px;
+  color: #aaa291;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: .16em;
+  font-style: italic;
+}
+
+.sound-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px;
+  border: 1px solid rgb(226 214 185 / 28%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 3%);
+  color: #ded6c6;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .14em;
   cursor: pointer;
-  transform: translateX(-50%);
-  transition: opacity .55s ease, transform .55s ease, border-color .25s ease, box-shadow .25s ease;
+  transition: background .25s ease, border-color .25s ease;
 }
 
-.start-button:hover {
-  border-color: rgb(255 213 233 / 90%);
-  box-shadow: 0 0 34px rgb(235 45 131 / 38%), inset 0 0 16px rgb(255 150 198 / 12%);
+.sound-button:hover,
+.sound-button[aria-pressed="true"] {
+  border-color: rgb(226 214 185 / 55%);
+  background: rgb(255 255 255 / 8%);
 }
 
+.sound-button:focus-visible,
 .start-button:focus-visible {
-  outline: 2px solid #ffc5e0;
+  outline: 2px solid #d9c89f;
   outline-offset: 4px;
 }
 
-.scene--started:not(.scene--bloomed) .start-button {
+.dedication {
+  position: absolute;
+  z-index: 5;
+  top: clamp(86px, 12vh, 126px);
+  right: 12px;
+  left: 12px;
+  margin: 0;
+  color: rgb(244 237 222 / 88%);
+  font-family: "Segoe Script", "Lucida Handwriting", "Brush Script MT", cursive;
+  font-size: clamp(23px, 3.2vw, 39px);
+  font-weight: 400;
+  letter-spacing: .025em;
+  text-align: center;
+  text-shadow: 0 0 30px rgb(213 185 128 / 17%);
+  pointer-events: none;
+}
+
+.dedication span {
+  color: #e6d3ac;
+}
+
+.flower-stage {
+  position: absolute;
+  z-index: 2;
+  inset: 18vh 0 13vh;
+  overflow: visible;
+}
+
+.plant {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  overflow: visible;
+  opacity: 1;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+}
+
+.plant svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.plant--bloomed svg {
+  animation: flower-sway 5.2s ease-in-out infinite;
+}
+
+.root {
+  fill: none;
+  stroke: url("#stem-gradient");
+  stroke-linecap: round;
+  stroke-width: 2;
+  stroke-dasharray: 500;
+  stroke-dashoffset: 500;
+  animation: root-draw .7s ease-out .04s forwards;
+}
+
+.stem {
+  fill: none;
+  stroke: url("#stem-gradient");
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 5;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: stem-draw 1.05s cubic-bezier(.3, .65, .25, 1) .18s forwards;
+}
+
+.stem-highlight {
+  fill: none;
+  stroke: rgb(192 209 143 / 32%);
+  stroke-linecap: round;
+  stroke-width: 1.2;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: stem-draw 1.05s cubic-bezier(.3, .65, .25, 1) .2s forwards;
+}
+
+.leaf {
+  opacity: 0;
+  transform: scale(.02);
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: leaf-open .48s cubic-bezier(.18, .8, .26, 1.2) var(--leaf-delay) forwards;
+}
+
+.leaf-shape {
+  fill: url("#leaf-gradient");
+  stroke: rgb(22 57 30 / 86%);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.leaf-vein,
+.leaf-vein {
+  stroke-width: 2;
+}
+
+.leaf-vein-small {
+  display: none;
+}
+
+.calyx {
+  opacity: 0;
+  transform: scale(.15);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: calyx-open .45s ease-out .95s forwards;
+}
+
+.petal {
+  opacity: 0;
+  transform: scale(.04);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: petal-open .78s cubic-bezier(.2, .76, .2, 1.18) var(--delay) forwards;
+}
+
+.petal-outline {
+  stroke: rgb(65 28 24 / 42%);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.petal-shade {
+  opacity: .72;
+}
+
+.petal-vein {
+  fill: none;
+  stroke: rgb(255 242 225 / 32%);
+  stroke-linecap: round;
+  stroke-width: 1.1;
+}
+
+.flower-center {
+  opacity: 0;
+  transform: scale(.25);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: center-open .45s ease-out 1.45s forwards;
+}
+
+.center-grain {
+  fill: #d7a348;
+  opacity: .78;
+}
+
+.stamen {
+  fill: none;
+  stroke: #f1d391;
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.anther {
+  fill: #c98e43;
+  stroke: #f3d28e;
+  stroke-width: 1.5;
+}
+
+.progress {
+  position: absolute;
+  z-index: 6;
+  right: 50%;
+  bottom: clamp(88px, 13vh, 122px);
+  width: min(240px, 48vw);
+  height: 2px;
+  overflow: hidden;
+  background: rgb(233 224 202 / 15%);
+  opacity: 0;
+  transform: translateX(50%);
+  transition: opacity .35s ease;
+}
+
+.progress__fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #7d8054, #e1c88f);
+  box-shadow: 0 0 12px rgb(228 199 134 / 54%);
+  transition: width .25s linear;
+}
+
+.bottom-controls {
+  position: absolute;
+  z-index: 6;
+  right: 16px;
+  bottom: clamp(29px, 5vh, 48px);
+  left: 16px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.status {
+  min-height: 16px;
+  margin: 0;
+  color: #aaa291;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  font-style: italic;
+  letter-spacing: .025em;
+  text-align: center;
+}
+
+.start-button {
+  min-width: 206px;
+  min-height: 45px;
+  padding: 0 22px;
+  border: 1px solid rgb(224 203 158 / 63%);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgb(215 196 152 / 11%), rgb(215 196 152 / 5%));
+  color: #e5d6b3;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .2em;
+  cursor: pointer;
+  transition: background .25s ease, box-shadow .25s ease, opacity .4s ease;
+}
+
+.start-button:hover {
+  background: rgb(215 196 152 / 16%);
+  box-shadow: 0 0 30px rgb(199 167 105 / 13%);
+}
+
+.experience--running .progress {
+  opacity: 1;
+}
+
+.experience--running .start-button {
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 10px);
 }
 
-.scene--bloomed .start-button {
+.experience--complete .start-button {
   opacity: 1;
   pointer-events: auto;
-  transform: translateX(-50%);
 }
 
-@keyframes pink-breathe {
-  from { opacity: .6; }
-  to { opacity: 1; }
+.experience--complete .progress {
+  opacity: 0;
 }
 
-@keyframes message-in {
-  from { opacity: 0; transform: translate(-50%, calc(-50% + 13px)); }
-  to { opacity: 1; transform: translate(-50%, -50%); }
+@keyframes root-draw {
+  to { stroke-dashoffset: 0; }
 }
 
-@keyframes heart-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.12); }
+@keyframes stem-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes leaf-open {
+  0% { opacity: 0; transform: scale(.02); }
+  75% { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes calyx-open {
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes petal-open {
+  0% { opacity: 0; transform: scale(.04); }
+  55% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes center-open {
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes flower-sway {
+  0%, 100% { transform: rotate(-.65deg); }
+  50% { transform: rotate(.65deg); }
 }
 
 @media (max-width: 600px) {
-  .message {
-    width: 96vw;
-    font-size: clamp(34px, 9.8vw, 48px);
+  .topbar {
+    top: 18px;
+  }
+
+  .counter__label {
+    font-size: 8px;
+    letter-spacing: .15em;
+  }
+
+  .counter strong {
+    font-size: 29px;
+  }
+
+  .counter__type {
+    font-size: 11px;
+  }
+
+  .sound-button {
+    min-height: 35px;
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 8px;
+  }
+
+  .dedication {
+    top: 12vh;
+    font-size: clamp(24px, 7vw, 33px);
+  }
+
+  .bottom-controls {
+    bottom: 26px;
+    gap: 9px;
+  }
+
+  .status {
+    font-size: 11px;
+  }
+
+  .progress {
+    bottom: 91px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    animation-delay: 0ms !important;
+  .plant *,
+  .plant *::before,
+  .plant *::after {
+    animation-duration: .15s !important;
+    animation-delay: 0s !important;
+  }
+
+  .plant {
+    transition-duration: .15s;
   }
 }
